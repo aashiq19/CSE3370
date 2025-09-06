@@ -1,0 +1,88 @@
+--
+-- This script generates the MySQL commands to create all tables
+-- as described in the provided ER diagram.
+--
+
+-- Create the UserProfile table with auto-incrementing userId
+CREATE TABLE UserProfile (
+    userId INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('Student', 'Faculty', 'Staff') NOT NULL
+);
+
+-- Create the Club table with auto-incrementing clubId
+CREATE TABLE Club (
+    clubId INT PRIMARY KEY AUTO_INCREMENT,
+    cName VARCHAR(255) NOT NULL,
+    description TEXT,
+    clubRoom VARCHAR(255),
+    totalMember INT
+);
+
+-- Create the Course table with auto-incrementing courseId
+CREATE TABLE Course (
+    courseId INT PRIMARY KEY AUTO_INCREMENT,
+    courseCode VARCHAR(20) NOT NULL,
+    courseName VARCHAR(255) NOT NULL,
+    credit INT NOT NULL,
+    description TEXT,
+    department VARCHAR(255) NOT NULL
+);
+
+-- Create the Membership table with composite primary key and foreign keys
+-- This table links UserProfile and Club
+CREATE TABLE Membership (
+    userId INT,
+    clubId INT,
+    joinDate DATE NOT NULL,
+    endDate DATE,
+    position VARCHAR(255),
+    PRIMARY KEY (userId, clubId),
+    FOREIGN KEY (userId) REFERENCES UserProfile(userId),
+    FOREIGN KEY (clubId) REFERENCES Club(clubId)
+);
+
+-- Create the Resources table with auto-incrementing resourceId and foreign keys
+-- This table links UserProfile and Course
+CREATE TABLE Resources (
+    resourceId INT PRIMARY KEY AUTO_INCREMENT,
+    userId INT,
+    courseId INT,
+    text TEXT,
+    FOREIGN KEY (userId) REFERENCES UserProfile(userId),
+    FOREIGN KEY (courseId) REFERENCES Course(courseId)
+);
+
+CREATE TABLE courseReview (
+    courseReviewId INT PRIMARY KEY AUTO_INCREMENT,
+    userId INT,
+    courseId INT,
+    text TEXT,
+    FOREIGN KEY (userId) REFERENCES UserProfile(userId),
+    FOREIGN KEY (courseId) REFERENCES Course(courseId)
+);
+
+-- Create the ClubComment table with auto-incrementing cComentId and foreign keys
+-- This table links UserProfile and Club for comments
+CREATE TABLE ClubComment (
+    cComentId INT PRIMARY KEY AUTO_INCREMENT,
+    userId INT,
+    clubId INT,
+    comment TEXT NOT NULL,
+    date DATE,
+    FOREIGN KEY (userId) REFERENCES UserProfile(userId),
+    FOREIGN KEY (clubId) REFERENCES Club(clubId)
+);
+
+-- Create the MPH (Meeting Place & Hour) table with foreign keys
+-- This table links UserProfile and Club for meeting details
+CREATE TABLE MPH (
+    userId INT,
+    clubId INT,
+    startTime TIME NOT NULL,
+    PRIMARY KEY (userId, clubId),
+    FOREIGN KEY (userId) REFERENCES UserProfile(userId),
+    FOREIGN KEY (clubId) REFERENCES Club(clubId)
+);
